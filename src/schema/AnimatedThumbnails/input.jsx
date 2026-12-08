@@ -5,7 +5,7 @@ import {TrashIcon} from '@sanity/icons/Trash'
 import {useSecrets} from '@sanity/studio-secrets'
 import {Box, Button, Card, Flex, Spinner, Stack, Tab, TabList, TabPanel, Text} from '@sanity/ui'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {MemberField, set, unset, useClient, useFormValue} from 'sanity'
+import {set, unset, useClient, useFormValue} from 'sanity'
 
 import {namespace} from '../../constants'
 import {setPluginConfig} from '../../helpers'
@@ -44,7 +44,7 @@ function ProgressBar({value}) {
 }
 
 export function AnimatedThumbnailsInput(props) {
-  const {value, members, renderField, renderInput, renderItem, onChange, renderPreview} = props
+  const {value, members, onChange} = props
 
   const {secrets, loading: secretsLoading} = useSecrets(namespace)
 
@@ -382,15 +382,7 @@ export function AnimatedThumbnailsInput(props) {
                 and duration within the selected video.
               </Text>
 
-              {loopVideoMember && (
-                <MemberField
-                  member={loopVideoMember}
-                  renderInput={renderInput}
-                  renderField={renderField}
-                  renderItem={renderItem}
-                  renderPreview={renderPreview}
-                />
-              )}
+              {loopVideoMember && props.renderDefault({...props, members: [loopVideoMember]})}
 
               {loopVideoRef && (
                 <>

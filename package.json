@@ -47,7 +47,7 @@
   "dependencies": {
     "@sanity/color": "^3.0.8",
     "@sanity/icons": "^5.2.2",
-    "@sanity/studio-secrets": "^4.0.19",
+    "@sanity/studio-secrets": "^5.0.0",
     "@sanity/ui": "^4.2.1",
     "hls-video-element": "^1.5.11",
     "media-chrome": "^4.19.2",
@@ -64,14 +64,14 @@
     "oxlint-tsgolint": "^7.0.2001",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "sanity": "^6.13.2",
+    "sanity": "^6.27.0",
     "styled-components": "6.5.3",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "react": "^19.2",
     "react-dom": "^19.2",
-    "sanity": "^5 || ^6",
+    "sanity": "^6.27.0 || ^7",
     "styled-components": "^6.1"
   },
   "browserslist": "extends @sanity/browserslist-config",

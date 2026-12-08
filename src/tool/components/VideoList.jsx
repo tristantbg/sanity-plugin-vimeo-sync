@@ -1,7 +1,8 @@
 import {SearchIcon} from '@sanity/icons/Search'
 import {Box, Card, Flex, Spinner, Stack, Text, TextInput} from '@sanity/ui'
 import {useEffect, useMemo, useState} from 'react'
-import {Preview, useDocumentStore, useSchema, useTranslation} from 'sanity'
+import {DefaultPreview, useDocumentStore} from 'sanity'
+import {useTranslation} from 'sanity/i18n'
 import {IntentLink} from 'sanity/router'
 
 import {vimeoSyncLocaleNamespace} from '../../i18n'
@@ -9,8 +10,6 @@ import {vimeoSyncLocaleNamespace} from '../../i18n'
 export function VideoList() {
   const {t} = useTranslation(vimeoSyncLocaleNamespace)
   const documentStore = useDocumentStore()
-  const schema = useSchema()
-  const vimeoType = schema.get('vimeo')
 
   const [vimeoDocs, setVimeoDocs] = useState([])
   const [docsLoading, setDocsLoading] = useState(true)
@@ -92,7 +91,18 @@ export function VideoList() {
                 data-as="a"
                 style={{textDecoration: 'none'}}
               >
-                <Preview schemaType={vimeoType} value={doc} layout="default" />
+                {/* mirrors the `vimeo` schema preview; `Preview` is private in sanity v7 */}
+                <DefaultPreview
+                  title={doc.name}
+                  subtitle={doc.link}
+                  media={
+                    <img
+                      style={{objectFit: 'cover'}}
+                      src={doc.pictures?.[2]?.link}
+                      alt={`${doc.name}`}
+                    />
+                  }
+                />
               </Card>
             ))}
           </Stack>

@@ -1,6 +1,6 @@
 # sanity-plugin-vimeo-sync
 
-> This is a **Sanity Studio v3** plugin.
+> This is a **Sanity Studio v6 (6.27+) and v7** plugin.
 
 Syncs your Vimeo video library into Sanity as structured documents. It fetches all videos (including files, metadata, and thumbnails) from your Vimeo account and creates or updates `vimeo` documents in your dataset. Videos removed from Vimeo are automatically cleaned up.
 
