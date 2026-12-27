@@ -4,7 +4,8 @@
   "description": "Sync Vimeo PRO videos into Sanity",
   "keywords": [
     "sanity",
-    "sanity-plugin"
+    "sanity-plugin",
+    "sanity-studio-plugin"
   ],
   "homepage": "https://github.com/tristantbg/sanity-plugin-vimeo-sync#readme",
   "bugs": {
@@ -20,7 +21,9 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -42,43 +45,41 @@
     "link-watch": "plugin-kit link-watch",
     "lint": "oxlint",
     "prepublishOnly": "npm run build",
+    "test": "node --test",
     "watch": "pkg-utils watch --strict"
   },
   "dependencies": {
-    "@sanity/color": "^3.0.8",
-    "@sanity/icons": "^5.2.2",
-    "@sanity/studio-secrets": "^5.0.0",
-    "@sanity/ui": "^4.2.1",
-    "hls-video-element": "^1.5.11",
-    "media-chrome": "^4.19.2",
-    "nanoid": "^6.0.1",
-    "react-icons": "^5.7.0",
-    "yalc": "1.0.0-pre.53"
+    "@sanity/icons": "^5.4.1",
+    "@sanity/studio-secrets": "^5.0.3",
+    "@sanity/ui": "^4.4.17",
+    "hls-video-element": "^1.5.12",
+    "media-chrome": "^4.19.5",
+    "nanoid": "^6.0.2"
   },
   "devDependencies": {
-    "@sanity/pkg-utils": "^13.0.0",
-    "@sanity/plugin-kit": "^10.0.9",
-    "@types/react": "^19.3.0",
-    "oxfmt": "^0.63.0",
-    "oxlint": "^1.82.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "sanity": "^6.27.0",
-    "styled-components": "6.5.3",
-    "typescript": "^6.0.3"
+    "@sanity/pkg-utils": "^14.3.7",
+    "@sanity/plugin-kit": "^12.3.0",
+    "@types/react": "^19.3.4",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "6.7.0",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
-    "react": "^19.2",
-    "react-dom": "^19.2",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
     "sanity": "^6.27.0 || ^7",
-    "styled-components": "^6.1"
+    "styled-components": "^6.1.15"
   },
   "browserslist": "extends @sanity/browserslist-config",
   "engines": {
-    "node": ">=20.19 <22 || >=22.12"
+    "node": ">=22.12"
   },
-  "packageManager": "pnpm@12.4.1",
+  "packageManager": "pnpm@12.31.0",
   "sanityPlugin": {
     "verifyPackage": {
       "eslintImports": false,

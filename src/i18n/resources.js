@@ -10,52 +10,44 @@ const vimeoSyncLocaleStrings = {
   /* -------------------------------------------------- */
 
   /** Tool title shown in the sidebar */
-  'tool.title': 'Sanity Vimeo Sync',
+  'tool.title': 'Vimeo Sync',
+
+  /** Explains the two sync buttons under the title */
+  'tool.description':
+    'Import your Vimeo videos into Sanity. “Sync new only” adds missing videos. “Sync all” also updates existing ones and deletes those no longer on Vimeo.',
 
   /** Loading state when the plugin initialises */
-  'tool.loading': 'Loading Vimeo Sync plugin...',
+  'tool.loading': 'Loading Vimeo Sync…',
 
   /** Footer license notice */
   'tool.footer-license': 'License MIT © Tristan Bagot + Daniele Polacco',
-
-  /** Tooltip – paragraph 1 */
-  'tool.tooltip-p1':
-    'This tool seamlessly integrates your Vimeo account with Sanity by fetching all available videos and importing them into your Sanity project.',
-
-  /** Tooltip – paragraph 2 */
-  'tool.tooltip-p2':
-    'It ensures your content stays up to date by automatically detecting and removing any videos that have been deleted or are no longer accessible in your Vimeo account.',
-
-  /** Tooltip – paragraph 3 */
-  'tool.tooltip-p3':
-    'This helps maintain a clean and accurate video library within Sanity without the need for manual updates.',
 
   /* -------------------------------------------------- */
   /*  Settings / access-token                           */
   /* -------------------------------------------------- */
 
   /** Settings dialog title */
-  'settings.title': 'Vimeo Sync Settings',
+  'settings.title': 'Vimeo Sync settings',
 
-  /** Button to reveal the token field */
-  'settings.show-token': 'Show/Edit Access Token',
+  /** Label of the token field */
+  'settings.token': 'Vimeo access token',
 
-  /** Button to hide the token field */
-  'settings.hide-token': 'Hide Access Token',
+  /** Button that opens the settings dialog when no token is set */
+  'settings.show-token': 'Set access token',
 
   /* -------------------------------------------------- */
   /*  Missing token banner                              */
   /* -------------------------------------------------- */
 
   /** Heading when no token is configured */
-  'missing-token.heading': 'Missing Vimeo Access Token',
+  'missing-token.heading': 'Connect your Vimeo account',
 
   /** Body text when no token is configured */
   'missing-token.body':
-    'No access token found. Click "Show/Edit Access Token" above to configure it. Without a valid token, the tool cannot connect to your Vimeo account to fetch or sync videos.',
+    'Syncing needs a Vimeo access token. It is saved in this dataset and shared with everyone who uses this Studio.',
 
   /** Helper text with link to Vimeo dashboard */
-  'missing-token.help-prefix': 'You can generate an access token from the ',
+  'missing-token.help-prefix': 'Create one in the ',
 
   /** Link label inside the helper text */
   'missing-token.help-link': 'Vimeo Developer Dashboard',
@@ -68,65 +60,54 @@ const vimeoSyncLocaleStrings = {
   /* -------------------------------------------------- */
 
   /** Label on the sync button */
-  'sync.button-label': 'Sync All',
+  'sync.button-label': 'Sync all',
 
   /** Label on the sync-new-only button */
-  'sync.button-label-new': 'Sync New Only',
+  'sync.button-label-new': 'Sync new only',
 
   /** Shown while syncing */
-  'sync.loading': 'Loading...',
-
-  /** Shown when the count of videos is known. {{count}} = total */
-  'sync.videos-found': '{{count}} videos found!',
+  'sync.loading': 'Connecting to Vimeo…',
 
   /** Progress indicator. {{current}} / {{total}} */
-  'sync.progress': 'Processing {{current}} of {{total}}',
+  'sync.progress': '{{current}} of {{total}} videos',
 
   /** Sync complete message. {{count}} = number synced, {{time}} = timestamp */
-  'sync.finished': 'Finished syncing {{count}} videos at {{time}}',
+  'sync.finished': 'Videos synced: {{count}} (finished at {{time}})',
 
-  /** Generic error prefix */
-  'sync.error-prefix': 'Error: ',
+  /** Shown when a sync stops. {{message}} = error details */
+  'sync.error': 'Sync stopped: {{message}}',
 
   /** Error when video files are missing from the API response */
   'sync.error-missing-files':
     'Missing video files. Ensure your token has the "video_files" scope and your Vimeo account is on a PRO plan or higher.',
 
-  /** Error when access token is not set */
-  'sync.error-missing-token':
-    'Vimeo access token is not set. Open the Vimeo Sync tool and click "Show/Edit Access Token" to configure it.',
-
-  /** Error when update fails. {{message}} = error details */
-  'sync.error-update': 'Update failed: {{message}}',
-
-  /** Error when fetch fails. {{message}} = error details */
-  'sync.error-fetch': 'Fetch Vimeo failed: {{message}}',
-
-  /** Error cleaning up obsolete documents */
-  'sync.error-cleanup': 'Error cleaning up obsolete documents',
-
   /** Error deleting a specific document. {{id}} = document ID, {{message}} = error details */
   'sync.error-delete': 'Failed to delete {{id}}: {{message}}',
 
-  /** Warning when document cannot be deleted due to references. {{id}} = document ID */
-  'sync.warn-referenced': 'Cannot delete {{id}}: still referenced by other documents',
   /** Warning when a batched delete transaction fails and falls back to individual deletes. {{message}} = error details */
   'sync.warn-batch-delete': 'Batch delete failed, retrying documents individually: {{message}}',
 
-  /** Log: total videos to sync. {{count}} = total */
-  'sync.log-total': 'Total videos to sync: {{count}}',
+  /** Warning when Vimeo lists no video at all, so stale documents are kept */
+  'sync.warn-nothing-found':
+    'Vimeo returned no videos, so no documents were deleted. Check the access token and folder ID.',
 
-  /** Log: new-only sync found N new videos. {{count}} = new, {{total}} = total */
-  'sync.log-new-found': 'Found {{count}} new videos out of {{total}} total',
+  /** Accessible name of the log panel */
+  'sync.log-label': 'Sync log',
 
-  /** Log: skipping already-imported videos. {{count}} = skipped */
-  'sync.log-new-skipped': 'Skipping {{count}} already imported videos',
+  /** Badge on warning lines in the log */
+  'sync.log-warning': 'Warning',
+
+  /** Badge on error lines in the log */
+  'sync.log-error': 'Error',
+
+  /** Log: total videos on Vimeo. {{count}} = total */
+  'sync.log-total': 'Videos on Vimeo: {{count}}',
 
   /** Log: removing obsolete documents. {{count}} = number to remove */
-  'sync.log-removing': 'Removing {{count}} documents no longer in Vimeo import',
+  'sync.log-removing': 'Removing documents whose video is no longer on Vimeo: {{count}}',
 
   /** Log: successfully removed obsolete documents. {{success}} / {{total}} */
-  'sync.log-removed': 'Successfully removed {{success}} of {{total}} obsolete documents',
+  'sync.log-removed': 'Removed {{success}} of {{total}}',
 
   /* -------------------------------------------------- */
   /*  Inexistent / orphaned documents warning           */
@@ -154,10 +135,10 @@ const vimeoSyncLocaleStrings = {
   'video-list.count_other': '{{count}} videos',
 
   /** Shown while loading documents from Sanity */
-  'video-list.loading': 'Loading documents…',
+  'video-list.loading': 'Loading videos…',
 
   /** Empty state – no documents at all */
-  'video-list.empty': 'No videos synced yet. Click "Load Vimeo videos" to import.',
+  'video-list.empty': 'No videos yet. Click “Sync all” to import them.',
 
   /** Empty state – search yielded no results */
   'video-list.no-match': 'No videos match your search.',
@@ -165,8 +146,8 @@ const vimeoSyncLocaleStrings = {
   /** Fallback title for untitled videos */
   'video-list.untitled': 'Untitled',
 
-  /** Open link button */
-  'video-list.open': 'Open',
+  /** The list could not be loaded. {{message}} = error details */
+  'video-list.error': 'Could not load the videos: {{message}}',
 
   /* -------------------------------------------------- */
   /*  Video input (reference field)                     */
@@ -181,7 +162,10 @@ const vimeoSyncLocaleStrings = {
   /** Thumbnail alt text fallback */
   'video-input.thumbnail-alt': 'Video thumbnail',
 
-  /** Button to open the video on Vimeo */
+  /** Accessible name of the play button on the thumbnail. {{name}} = video name */
+  'video-input.play': 'Play {{name}}',
+
+  /** Link to the video on Vimeo */
   'video-input.open-on-vimeo': 'Open on Vimeo',
 }
 

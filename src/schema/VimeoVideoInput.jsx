@@ -1,17 +1,18 @@
 import {Card, Flex, Spinner, Stack, Text} from '@sanity/ui'
-import {useEffect, useState} from 'react'
+import {lazy, Suspense, useEffect, useState} from 'react'
 import {useClient} from 'sanity'
 import {useTranslation} from 'sanity/i18n'
 
 import {vimeoSyncLocaleNamespace} from '../i18n'
 import {VideoMetadata} from './components/VideoMetadata'
-import {VideoPlayer} from './components/VideoPlayer'
 import {VideoThumbnail} from './components/VideoThumbnail'
+
+const VideoPlayer = lazy(() => import('./components/VideoPlayer'))
 
 /**
  * Custom input component for the `vimeo.video` schema type.
- * Resolves the referenced vimeo document and displays a
- * video player preview with metadata, using media-chrome for playback.
+ * Resolves the referenced vimeo document and displays its thumbnail and
+ * metadata. The player (media-chrome and hls.js) only loads on play.
  */
 export default function VimeoVideoInput(props) {
   const {value, renderDefault} = props
@@ -21,6 +22,7 @@ export default function VimeoVideoInput(props) {
   // Result is tagged with the ref it was fetched for, so loading and stale
   // results can be derived during render instead of set inside the effect.
   const [result, setResult] = useState({ref: null, video: null, error: null})
+  const [playingRef, setPlayingRef] = useState(null)
 
   // Fetch the referenced vimeo document
   useEffect(() => {
@@ -31,17 +33,12 @@ export default function VimeoVideoInput(props) {
         `*[_id == $id][0]{
           name,
           link,
-          uri,
           duration,
           width,
           height,
-          aspectRatio,
-          description,
-          "thumbnail": pictures[2].link,
-          "thumbnailSmall": pictures[1].link,
+          "thumbnail": coalesce(pictures[width >= 640][0].link, pictures[2].link),
           "hls": srcset[quality == "hls"][0].link,
-          "mp4": srcset[quality != "hls"] | order(width desc)[0].link,
-          "srcset": srcset[]{ link, width, height, quality }
+          "mp4": srcset[quality != "hls"] | order(width desc)[0].link
         }`,
         {id: ref},
       )
@@ -86,7 +83,13 @@ export default function VimeoVideoInput(props) {
       {video && !loading && (
         <Card border radius={2} overflow="hidden" tone="transparent">
           {video.hls || video.mp4 ? (
-            <VideoPlayer video={video} />
+            playingRef === ref ? (
+              <Suspense fallback={<VideoThumbnail video={video} />}>
+                <VideoPlayer video={video} />
+              </Suspense>
+            ) : (
+              <VideoThumbnail video={video} onPlay={() => setPlayingRef(ref)} />
+            )
           ) : video.thumbnail ? (
             <VideoThumbnail video={video} />
           ) : null}

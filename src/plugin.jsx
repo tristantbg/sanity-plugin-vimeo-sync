@@ -2,7 +2,7 @@ import {SyncIcon} from '@sanity/icons/Sync'
 import {definePlugin} from 'sanity'
 
 import {setPluginConfig} from './helpers'
-import {vimeoSyncUsEnglishLocaleBundle} from './i18n'
+import {vimeoSyncLocaleNamespace, vimeoSyncUsEnglishLocaleBundle} from './i18n'
 import VimeoObjectPictures from './schema/VimeoObjectPictures'
 import VimeoObjectSrcset from './schema/VimeoObjectSrcset'
 import VimeoSchema from './schema/VimeoSchema'
@@ -41,6 +41,12 @@ export const vimeoSync = definePlugin((config = {}) => {
           title: 'Vimeo Sync',
           icon: SyncIcon,
           component: () => <VimeoSyncView {...config} />,
+          i18n: {
+            title: {
+              key: 'tool.title',
+              ns: vimeoSyncLocaleNamespace,
+            },
+          },
         },
       ]
     },

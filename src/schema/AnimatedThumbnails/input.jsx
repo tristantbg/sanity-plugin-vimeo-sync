@@ -7,40 +7,18 @@ import {Box, Button, Card, Flex, Spinner, Stack, Tab, TabList, TabPanel, Text} f
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {set, unset, useClient, useFormValue} from 'sanity'
 
+import {ProgressBar} from '../../components/ProgressBar'
 import {namespace} from '../../constants'
 import {setPluginConfig} from '../../helpers'
 import {useAnimatedThumbs} from './hooks'
 import {RangeSlider} from './RangeSlider'
+import {addThumbnailKeys} from './utils'
 
 function formatElapsed(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0))
   const mm = Math.floor(s / 60)
   const ss = s % 60
   return `${mm}:${String(ss).padStart(2, '0')}`
-}
-
-function ProgressBar({value}) {
-  return (
-    <Box
-      style={{
-        position: 'relative',
-        height: 4,
-        borderRadius: 2,
-        background: 'var(--card-border-color)',
-        overflow: 'hidden',
-      }}
-    >
-      <Box
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: `${Math.min(100, Math.max(0, value))}%`,
-          background: 'var(--card-accent-fg-color, #f97316)',
-          transition: 'width 500ms linear',
-        }}
-      />
-    </Box>
-  )
 }
 
 export function AnimatedThumbnailsInput(props) {
@@ -70,17 +48,16 @@ export function AnimatedThumbnailsInput(props) {
   const [mode, setMode] = useState(loopVideoRef ? 'loop' : 'animated')
 
   const client = useClient({apiVersion: '2025-02-19'})
-  const [loopVideo, setLoopVideo] = useState(null)
-  const [loopVideoLoading, setLoopVideoLoading] = useState(false)
-  const [loopVideoError, setLoopVideoError] = useState(null)
+  // Tagged with the ref it was fetched for, as in VimeoVideoInput
+  const [loopResult, setLoopResult] = useState({ref: null, video: null, error: null})
+  const isLoopCurrent = Boolean(loopVideoRef) && loopResult.ref === loopVideoRef
+  const loopVideo = isLoopCurrent ? loopResult.video : null
+  const loopVideoError = isLoopCurrent ? loopResult.error : null
+  const loopVideoLoading = Boolean(loopVideoRef) && !isLoopCurrent
 
   useEffect(() => {
-    if (!loopVideoRef) {
-      setLoopVideo(null)
-      setLoopVideoError(null)
-      return
-    }
-    setLoopVideoLoading(true)
+    if (!loopVideoRef) return undefined
+    let cancelled = false
     client
       .fetch(
         `*[_id == $id][0]{
@@ -92,31 +69,21 @@ export function AnimatedThumbnailsInput(props) {
         {id: loopVideoRef},
       )
       .then((doc) => {
-        setLoopVideo(doc)
-        setLoopVideoError(null)
+        if (!cancelled) setLoopResult({ref: loopVideoRef, video: doc, error: null})
         return doc
       })
-      .catch((err) => setLoopVideoError(err.message))
-      .finally(() => setLoopVideoLoading(false))
+      .catch((err) => {
+        if (!cancelled) setLoopResult({ref: loopVideoRef, video: null, error: err.message})
+      })
+    return () => {
+      cancelled = true
+    }
   }, [loopVideoRef, client])
 
   const {status, attempt, elapsed, items, generateThumbs, deleteThumbs, cancel, resumeFromVimeo} =
     useAnimatedThumbs(videoUri, value)
 
   const isBusy = status.type === 'loading' || status.type === 'loading-delete'
-
-  useEffect(() => {
-    if (mode !== 'animated') return
-    if (!items?.length) return
-    const firstItem = items[0]
-    if (!firstItem?.sizes?.length) return
-    const t = firstItem.sizes[0].start_time
-    const d = firstItem.sizes[0].duration
-    if (t !== startTime || d !== duration) {
-      onChange([set(t, ['startTime']), set(d, ['duration'])])
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items])
 
   const loopVideoMember = members.find((m) => m.kind === 'field' && m.name === 'loopVideo')
 
@@ -130,14 +97,7 @@ export function AnimatedThumbnailsInput(props) {
   const persistItems = useCallback(
     (resolvedItems) => {
       if (!resolvedItems?.length) return
-      const itemsWithKeys = resolvedItems.map((item, idx) => ({
-        ...item,
-        _key: `thumb-${(item.uri || item.clip_uri || `${idx}`).replace(/\W+/g, '-')}`,
-        sizes: (item.sizes || []).map((size, sidx) => ({
-          ...size,
-          _key: `size-${size.width || sidx}`,
-        })),
-      }))
+      const itemsWithKeys = addThumbnailKeys(resolvedItems)
 
       const t = itemsWithKeys[0]?.sizes?.[0]?.start_time
       const d = itemsWithKeys[0]?.sizes?.[0]?.duration
@@ -177,8 +137,7 @@ export function AnimatedThumbnailsInput(props) {
   }, [value?.thumbnails, videoUri, resumeFromVimeo, persistItems])
 
   const handleDelete = useCallback(async () => {
-    await deleteThumbs()
-    onChange(unset(['thumbnails']))
+    if (await deleteThumbs()) onChange(unset(['thumbnails']))
   }, [deleteThumbs, onChange])
 
   const handleClearLoopVideo = useCallback(() => {
@@ -298,7 +257,7 @@ export function AnimatedThumbnailsInput(props) {
                         </Text>
                       </Stack>
                     </Flex>
-                    <ProgressBar value={estimatedProgress} />
+                    <ProgressBar value={estimatedProgress} label={status.message} />
                   </Stack>
                 </Card>
               )}
@@ -315,20 +274,20 @@ export function AnimatedThumbnailsInput(props) {
               {status.type === 'error' && (
                 <Card padding={3} radius={2} tone="critical" border>
                   <Stack gap={3}>
-                    <Text size={1} weight="semibold">
-                      Generation failed
-                    </Text>
                     <Text size={1}>{status.message}</Text>
-                    <Flex>
-                      <Button
-                        icon={ResetIcon}
-                        mode="ghost"
-                        fontSize={1}
-                        padding={2}
-                        text="Try again"
-                        onClick={handleGenerate}
-                      />
-                    </Flex>
+                    {/* With thumbnails present, the delete button above is the retry */}
+                    {!hasThumbnails && (
+                      <Flex>
+                        <Button
+                          icon={ResetIcon}
+                          mode="ghost"
+                          fontSize={1}
+                          padding={2}
+                          text="Try again"
+                          onClick={handleGenerate}
+                        />
+                      </Flex>
+                    )}
                   </Stack>
                 </Card>
               )}

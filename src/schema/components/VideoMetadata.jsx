@@ -1,6 +1,5 @@
 import {LinkIcon} from '@sanity/icons/Link'
 import {Box, Button, Flex, Stack, Text} from '@sanity/ui'
-import {useCallback} from 'react'
 import {useTranslation} from 'sanity/i18n'
 
 import {vimeoSyncLocaleNamespace} from '../../i18n'
@@ -14,10 +13,6 @@ function formatDuration(seconds) {
 
 export function VideoMetadata({video}) {
   const {t} = useTranslation(vimeoSyncLocaleNamespace)
-
-  const handleOpenVimeo = useCallback(() => {
-    if (video?.link) window.open(video.link, '_blank')
-  }, [video])
 
   return (
     <Box padding={3}>
@@ -45,13 +40,16 @@ export function VideoMetadata({video}) {
         </Stack>
         {video.link && (
           <Button
+            as="a"
+            href={video.link}
+            target="_blank"
+            rel="noopener noreferrer"
             icon={LinkIcon}
             mode="ghost"
             tone="primary"
             text={t('video-input.open-on-vimeo')}
             fontSize={1}
             padding={2}
-            onClick={handleOpenVimeo}
           />
         )}
       </Flex>

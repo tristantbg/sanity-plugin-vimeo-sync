@@ -277,8 +277,10 @@ export const useAnimatedThumbs = (uri, field) => {
       }
       setStatus(ps('success', null, 'delete'))
       setItems([])
+      return true
     } catch (e) {
-      setStatus({type: 'error', message: e.message})
+      setStatus({type: 'error', message: `Couldn't delete animated thumbnails: ${e.message}`})
+      return false
     }
   }, [items, uri])
 

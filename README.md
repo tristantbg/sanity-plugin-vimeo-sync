@@ -2,7 +2,21 @@
 
 > This is a **Sanity Studio v6 (6.27+) and v7** plugin.
 
-Syncs your Vimeo video library into Sanity as structured documents. It fetches all videos (including files, metadata, and thumbnails) from your Vimeo account and creates or updates `vimeo` documents in your dataset. Videos removed from Vimeo are automatically cleaned up.
+Syncs your Vimeo video library into Sanity as structured documents. It fetches all videos (including files, metadata, and thumbnails) from your Vimeo account and creates or updates `vimeo` documents in your dataset.
+
+## Before you start
+
+**Sync all deletes the `vimeo` documents of videos that are no longer on Vimeo**, or no longer in the folder you sync. This includes their drafts and release versions.
+
+- Documents still referenced by other documents are kept, and listed after the sync.
+- If Vimeo returns no videos at all, nothing is deleted.
+- Changing the access token to another account, or changing the folder ID, makes the previous videos count as removed. Back up your dataset first:
+
+```sh
+npx sanity dataset export production backup.tar.gz
+```
+
+**Sync new only** never updates or deletes a document.
 
 ## Requirements
 
@@ -39,21 +53,26 @@ export default defineConfig({
 
 ### Setting the Vimeo Access Token
 
-The access token is stored securely using [@sanity/studio-secrets](https://github.com/sanity-io/sanity-studio-secrets).
+The access token is stored in your dataset using [@sanity/studio-secrets](https://github.com/sanity-io/sanity-studio-secrets). It is not public, but anyone who can sign in to the Studio can read it.
 
 1. Open your Sanity Studio.
 2. Navigate to the **Vimeo Sync** tool in the Studio sidebar.
-3. Click **Show/Edit Access Token** and paste your Vimeo API access token.
+3. Click **Set access token** and paste your Vimeo API access token. To change it later, use the ⚙ button.
 
 The token is saved per-dataset and is not committed to your codebase.
 
 ### Syncing videos
 
-Once the access token is configured, click **Load Vimeo videos** in the Vimeo Sync tool. The plugin will:
+Once the access token is set, use one of the two buttons in the Vimeo Sync tool:
 
-1. Fetch all videos from your Vimeo account (or from a specific folder if `folderId` is set).
-2. Create or update a `vimeo` document for each video in your Sanity dataset.
-3. Remove any `vimeo` documents that no longer exist in your Vimeo account.
+| Button            | New videos | Existing videos | Videos removed from Vimeo  |
+| ----------------- | ---------- | --------------- | -------------------------- |
+| **Sync new only** | Added      | Unchanged       | Unchanged                  |
+| **Sync all**      | Added      | Updated         | Deleted, unless referenced |
+
+Updating refreshes the data that comes from Vimeo, in drafts too. The loop video, start time and duration set by editors are kept.
+
+Vimeo limits how many requests an account can make, so a large library can take several minutes. The sync slows down by itself when it gets close to the limit. Keep the tab open until it finishes. If it is interrupted, start it again.
 
 ### Restricting to a Vimeo folder
 
@@ -129,7 +148,7 @@ export default defineType({
 
 `vimeo.video` is a reference type that points to the `vimeo` document type. It includes:
 
-- A **video player preview** — click the thumbnail to play the video inline in the Studio.
+- A **video player preview** — click the thumbnail to play the video inline in the Studio. The player only loads at that point.
 - **Video metadata** — title, duration, and resolution displayed below the player.
 - A **link to Vimeo** — open the video directly on vimeo.com.
 - **Thumbnail preview** — shown in document lists and reference previews.
@@ -149,9 +168,9 @@ To query a `vimeo.video` field, dereference it directly:
 }
 ```
 
-## License
+## Translations
 
-[MIT](LICENSE) © Tristan Bagot
+The interface is in English. To translate it, add a [locale resource bundle](https://www.sanity.io/docs/studio/localizing-studio-ui) for the `vimeo-sync` namespace to your Studio config. The strings are in [src/i18n/resources.js](src/i18n/resources.js). The **Animated Thumbnails** field and the schema titles can't be translated yet.
 
 ## Develop & test
 
@@ -160,3 +179,16 @@ with default configuration for build & watch scripts.
 
 See [Testing a plugin in Sanity Studio](https://github.com/sanity-io/plugin-kit#testing-a-plugin-in-sanity-studio)
 on how to run this plugin with hotreload in the studio.
+
+### Releasing
+
+```sh
+npm version patch # or minor, major
+git push --follow-tags
+```
+
+Pushing a `v*` tag runs [publish.yml](.github/workflows/publish.yml), which tests, builds and publishes the package to npm.
+
+## License
+
+[MIT](LICENSE) © Tristan Bagot

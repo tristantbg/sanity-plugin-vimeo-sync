@@ -283,6 +283,8 @@ export function RangeSlider({
           max={videoDuration}
           step={1}
           value={start}
+          aria-label="Start time"
+          aria-valuetext={formatTime(start)}
           onChange={handleStartInput}
           disabled={disabled}
           style={{zIndex: start === videoDuration ? 5 : 3}}
@@ -293,6 +295,8 @@ export function RangeSlider({
           max={videoDuration}
           step={1}
           value={end}
+          aria-label="End time"
+          aria-valuetext={formatTime(end)}
           onChange={handleEndInput}
           disabled={disabled}
           style={{zIndex: 4}}

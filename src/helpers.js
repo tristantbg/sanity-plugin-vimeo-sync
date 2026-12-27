@@ -18,6 +18,7 @@ let pluginConfig = {}
  *
  * @param {string} url  Full Vimeo API URL
  * @param {RequestInit} options  Standard fetch options
+ * @param {(message: string) => void} [onRetry]  Told why a request is waiting
  * @param {number} [maxRetries=6]  Maximum retry attempts
  * @returns {Promise<Response>}
  */
@@ -43,10 +44,11 @@ function setGate(ms) {
   )
 }
 
-function parseRetryAfter(header) {
+export function parseRetryAfter(header) {
   if (!header) return null
-  const asInt = parseInt(header, 10)
-  if (!isNaN(asInt)) return asInt * 1000
+  // Number, not parseInt: parseInt reads an ISO date as its year
+  const seconds = Number(header)
+  if (!isNaN(seconds)) return seconds * 1000
   const asDate = Date.parse(header)
   if (!isNaN(asDate)) return Math.max(0, asDate - Date.now())
   return null
@@ -59,7 +61,7 @@ function backoffDelay(attempt) {
   return Math.round(base + jitter)
 }
 
-export async function vimeoFetch(url, options = {}, maxRetries = 6) {
+async function vimeoFetch(url, options = {}, onRetry = console.warn, maxRetries = 6) {
   let lastError
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -74,7 +76,7 @@ export async function vimeoFetch(url, options = {}, maxRetries = 6) {
       lastError = err
       if (attempt === maxRetries) throw err
       const delay = backoffDelay(attempt)
-      console.warn(
+      onRetry(
         `Vimeo network error (attempt ${attempt + 1}/${maxRetries}): ${err.message}. Retrying in ${Math.round(delay / 1000)}s…`,
       )
       setGate(delay)
@@ -87,7 +89,7 @@ export async function vimeoFetch(url, options = {}, maxRetries = 6) {
         throw new Error('Vimeo API rate limit exceeded after multiple retries.')
       }
       const retryAfter = parseRetryAfter(res.headers.get('Retry-After')) ?? backoffDelay(attempt)
-      console.warn(
+      onRetry(
         `Vimeo rate limit hit (attempt ${attempt + 1}/${maxRetries}). Pausing all requests for ${Math.round(retryAfter / 1000)}s…`,
       )
       setGate(retryAfter)
@@ -98,7 +100,7 @@ export async function vimeoFetch(url, options = {}, maxRetries = 6) {
     if (res.status >= 500 && res.status < 600) {
       if (attempt === maxRetries) return res
       const delay = backoffDelay(attempt)
-      console.warn(
+      onRetry(
         `Vimeo ${res.status} (attempt ${attempt + 1}/${maxRetries}). Retrying in ${Math.round(delay / 1000)}s…`,
       )
       setGate(delay)
@@ -128,6 +130,36 @@ export async function vimeoFetch(url, options = {}, maxRetries = 6) {
 
   // Should be unreachable, but satisfies all code paths.
   throw lastError || new Error('Vimeo API request failed.')
+}
+
+function extractError(payload, fallback) {
+  return payload?.developer_message || payload?.error || payload?.error_code || fallback
+}
+
+/**
+ * Calls the Vimeo API with the configured token.
+ *
+ * @param {string} path  API path, e.g. `/me/videos`
+ * @param {{method?: string, headers?: Record<string, string>, body?: string}} [options]
+ * @param {(message: string) => void} [onRetry]  Told why a request is waiting
+ * @returns {Promise<any>} The JSON body, or null for an empty response
+ */
+export async function vimeoRequest(path, options = {}, onRetry) {
+  const {accessToken} = pluginConfig
+  if (!accessToken) {
+    throw new Error('Vimeo access token is missing. Set it in the Vimeo Sync tool.')
+  }
+
+  const res = await vimeoFetch(
+    `https://api.vimeo.com${path}`,
+    {...options, headers: {...options.headers, Authorization: `Bearer ${accessToken}`}},
+    onRetry,
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(extractError(body, `Vimeo error (${res.status})`))
+  }
+  return res.status === 204 ? null : res.json()
 }
 
 export const setPluginConfig = (config) => {

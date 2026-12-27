@@ -13,7 +13,8 @@ import {
   MediaFullscreenButton,
 } from 'media-chrome/react'
 
-export function VideoPlayer({video}) {
+// Default export: loaded with `lazy()`, as hls.js alone is most of this plugin's weight
+export default function VideoPlayer({video}) {
   return (
     <MediaController
       style={{
@@ -21,7 +22,7 @@ export function VideoPlayer({video}) {
         aspectRatio: '16/9',
       }}
     >
-      <HlsVideo slot="media" src={video.hls || video.mp4} crossOrigin="" playsInline />
+      <HlsVideo slot="media" src={video.hls || video.mp4} crossOrigin="" playsInline autoPlay />
       <MediaLoadingIndicator noAutohide slot="centered-chrome" />
       <MediaControlBar>
         <MediaPlayButton></MediaPlayButton>

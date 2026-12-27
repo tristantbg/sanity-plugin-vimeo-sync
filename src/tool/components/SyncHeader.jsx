@@ -1,38 +1,45 @@
+import {CogIcon} from '@sanity/icons/Cog'
 import {SettingsView} from '@sanity/studio-secrets'
-import {Button, Flex, Heading} from '@sanity/ui'
-import {useState} from 'react'
-import {FaVimeoV} from 'react-icons/fa'
+import {Button, Flex, Heading, Stack, Text} from '@sanity/ui'
 import {useTranslation} from 'sanity/i18n'
 
 import {namespace} from '../../constants'
 import {vimeoSyncLocaleNamespace} from '../../i18n'
 
-const pluginConfigKeys = [
-  {
-    key: 'apiKey',
-    title: 'API key',
-  },
-]
-
-export function SyncHeader() {
+export function SyncHeader({onSync, onSyncNew, syncing, hasToken, showSettings, setShowSettings}) {
   const {t} = useTranslation(vimeoSyncLocaleNamespace)
-  const [showSettings, setShowSettings] = useState(false)
 
   return (
-    <Flex justify={'space-between'} align={'center'}>
-      <Flex paddingY={3} align={'center'} gap={3}>
-        <FaVimeoV size={20} />
-        <Heading as="h1" size={0}>
+    <Flex align="flex-start" justify="space-between" gap={4} wrap="wrap">
+      <Stack gap={3} flex={1} style={{minWidth: 240}}>
+        <Heading as="h1" size={3}>
           {t('tool.title')}
         </Heading>
-      </Flex>
+        <Text size={1} muted style={{maxWidth: '60ch'}}>
+          {t('tool.description')}
+        </Text>
+      </Stack>
 
-      <Flex align={'center'} gap={1}>
+      <Flex gap={2} align="center" wrap="wrap" style={{flexShrink: 0}}>
         <Button
-          fontSize={0}
+          icon={CogIcon}
           mode="bleed"
-          onClick={() => setShowSettings(!showSettings)}
-          text={showSettings ? t('settings.hide-token') : t('settings.show-token')}
+          aria-label={t('settings.title')}
+          title={t('settings.title')}
+          onClick={() => setShowSettings(true)}
+          disabled={syncing}
+        />
+        <Button
+          mode="ghost"
+          text={t('sync.button-label-new')}
+          onClick={onSyncNew}
+          disabled={syncing || !hasToken}
+        />
+        <Button
+          tone="primary"
+          text={t('sync.button-label')}
+          onClick={onSync}
+          disabled={syncing || !hasToken}
         />
       </Flex>
 
@@ -40,10 +47,8 @@ export function SyncHeader() {
         <SettingsView
           title={t('settings.title')}
           namespace={namespace}
-          keys={pluginConfigKeys}
-          onClose={() => {
-            setShowSettings(false)
-          }}
+          keys={[{key: 'apiKey', title: t('settings.token')}]}
+          onClose={() => setShowSettings(false)}
         />
       )}
     </Flex>

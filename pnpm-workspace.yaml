@@ -1,4 +1,7 @@
 allowBuilds:
   esbuild: true
-  scrollmirror: true
-  yarn: true
+
+# Dev-only, via @sanity/plugin-kit > yalc, which needs glob 7's callback API (glob 9+ would break `pnpm dev`).
+allowedDeprecatedVersions:
+  glob: '7'
+  inflight: '1'
