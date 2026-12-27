@@ -20,5 +20,8 @@ jobs:
           require-lockfile: true
       - run: pnpm lint
       - run: pnpm test
-      # pnpm, not npm: only pnpm applies publishConfig.exports. Builds through prepublishOnly.
-      - run: pnpm publish
+      - run: pnpm build
+      # Only pnpm applies publishConfig.exports, so it packs. Only npm sends readmeFilename, so it publishes.
+      - run: pnpm pack --out package.tgz
+      # The runner's own npm 10 is too old for trusted publishing.
+      - run: pnpm dlx npm@11 publish ./package.tgz
